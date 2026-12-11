@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quest - Petualangan Belajar Bahasa Inggris</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-short': 'bounceShort 0.5s ease-in-out',
+                        'pop': 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'shake': 'shake 0.4s ease-in-out',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.85)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-6px)' },
+                            '75%': { transform: 'translateX(6px)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Game-style 3D button effect */
+        .btn-game {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 999px;
+        }
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo / Home Trigger -->
+            <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                    🧭
+                </div>
+                <div class="text-left">
+                    <h1 class="text-xl sm:text-2xl font-bold text-indigo-700 leading-none tracking-tight">English Quest</h1>
+                    <p class="text-xs font-bold text-sky-600">Petualangan Belajar Seru!</p>
+                </div>
+            </button>
+
+            <!-- Stats & Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Total Stars -->
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Total Bintang">
+                    <span class="text-lg">⭐</span>
+                    <span id="header-stars" class="font-display font-bold text-amber-800 text-sm sm:text-base">0 / 30</span>
+                </div>
+
+                <!-- Completed Missions -->
+                <div class="hidden sm:flex items-center gap-1.5 bg-emerald-100 border-2 border-emerald-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Misi Selesai">
+                    <span class="text-lg">🗺️</span>
+                    <span id="header-missions" class="font-display font-bold text-emerald-800 text-sm sm:text-base">0 / 10</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="btn-game w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 flex items-center justify-center text-xl shadow-sm" title="Suara On/Off">
+                    🔊
+                </button>
+
+                <!-- Home Button -->
+                <button id="home-nav-btn" onclick="goHome()" class="hidden btn-game px-3.5 py-2 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white font-display font-semibold text-sm sm:text-base shadow-[0_4px_0_0_#3730a3] flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Peta Misi</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="app-container" class="max-w-6xl mx-auto px-4 py-6 sm:py-8 pb-16">
+        <!-- Dynamic Content Rendered Here -->
+    </main>
+
+    <!-- Custom Modal for Reset Confirmation (Never use alert/confirm) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border-4 border-rose-200 max-w-md w-full p-6 shadow-2xl animate-pop text-center">
+            <div class="text-5xl mb-3">🔄</div>
+            <h3 class="font-display text-2xl font-bold text-slate-800 mb-2">Ulangi Semua Progres?</h3>
+            <p class="text-slate-600 mb-6">Semua bintang yang sudah kamu kumpulkan akan kembali ke 0. Yakin ingin memulai petualangan baru?</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeResetModal()" class="btn-game flex-1 py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-display font-bold shadow-[0_4px_0_0_#cbd5e1]">
+                    Batal
+                </button>
+                <button onclick="confirmResetProgress()" class="btn-game flex-1 py-3 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold shadow-[0_4px_0_0_#be123c]">
+                    Ya, Ulangi!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. AUDIO ENGINE (Web Audio API - No External Files Needed)
+           ========================================================================== */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'correct') {
+                    // Cheerful two-tone chime
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.36);
+                } else if (type === 'wrong') {
+                    // Soft gentle buzz
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'win') {
+                    // Victory fanfare arpeggio
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        g.gain.setValueAtTime(0.16, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.35);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.36);
+                    });
+                }
+            } catch (e) {
+                console.warn('Audio error:', e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        /* ==========================================================================
+           2. CONFETTI ENGINE (Canvas Celebration)
+           ========================================================================== */
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 110; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 2.5,
+                    speedX: Math.random() * 3 - 1.5,
+                    rotation: Math.random() * 360,
+                    rotSpeed: Math.random() * 8 - 4
+                });
+            }
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = 0;
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotSpeed;
+                    if (p.y < canvas.height + 20) active++;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active > 0) {
+                    confettiAnimId = requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            draw();
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        /* ==========================================================================
+           3. DATA: 1-30 NUMBERS FOR INTERACTIVE TOPIC 1
+           ========================================================================== */
+        const NUMBERS_1_30 = [
+            { n: 1, c: 'One', oNum: '1st', oWord: 'First' },
+            { n: 2, c: 'Two', oNum: '2nd', oWord: 'Second' },
+            { n: 3, c: 'Three', oNum: '3rd', oWord: 'Third' },
+            { n: 4, c: 'Four', oNum: '4th', oWord: 'Fourth' },
+            { n: 5, c: 'Five', oNum: '5th', oWord: 'Fifth' },
+            { n: 6, c: 'Six', oNum: '6th', oWord: 'Sixth' },
+            { n: 7, c: 'Seven', oNum: '7th', oWord: 'Seventh' },
+            { n: 8, c: 'Eight', oNum: '8th', oWord: 'Eighth' },
+            { n: 9, c: 'Nine', oNum: '9th', oWord: 'Ninth' },
+            { n: 10, c: 'Ten', oNum: '10th', oWord: 'Tenth' },
+            { n: 11, c: 'Eleven', oNum: '11th', oWord: 'Eleventh' },
+            { n: 12, c: 'Twelve', oNum: '12th', oWord: 'Twelfth' },
+            { n: 13, c: 'Thirteen', oNum: '13th', oWord: 'Thirteenth' },
+            { n: 14, c: 'Fourteen', oNum: '14th', oWord: 'Fourteenth' },
+            { n: 15, c: 'Fifteen', oNum: '15th', oWord: 'Fifteenth' },
+            { n: 16, c: 'Sixteen', oNum: '16th', oWord: 'Sixteenth' },
+            { n: 17, c: 'Seventeen', oNum: '17th', oWord: 'Seventeenth' },
+            { n: 18, c: 'Eighteen', oNum: '18th', oWord: 'Eighteenth' },
+            { n: 19, c: 'Nineteen', oNum: '19th', oWord: 'Nineteenth' },
+            { n: 20, c: 'Twenty', oNum: '20th', oWord: 'Twentieth' },
+            { n: 21, c: 'Twenty-one', oNum: '21st', oWord: 'Twenty-first' },
+            { n: 22, c: 'Twenty-two', oNum: '22nd', oWord: 'Twenty-second' },
+            { n: 23, c: 'Twenty-three', oNum: '23rd', oWord: 'Twenty-third' },
+            { n: 24, c: 'Twenty-four', oNum: '24th', oWord: 'Twenty-fourth' },
+            { n: 25, c: 'Twenty-five', oNum: '25th', oWord: 'Twenty-fifth' },
+            { n: 26, c: 'Twenty-six', oNum: '26th', oWord: 'Twenty-sixth' },
+            { n: 27, c: 'Twenty-seven', oNum: '27th', oWord: 'Twenty-seventh' },
+            { n: 28, c: 'Twenty-eight', oNum: '28th', oWord: 'Twenty-eighth' },
+            { n: 29, c: 'Twenty-nine', oNum: '29th', oWord: 'Twenty-ninth' },
+            { n: 30, c: 'Thirty', oNum: '30th', oWord: 'Thirtieth' }
+        ];
+
+        /* ==========================================================================
+           4. CURRICULUM DATA: 10 TOPICS (Learn Content + 6 Quiz Questions Each)
+           ========================================================================== */
+        const TOPICS = [
+            {
+                id: 1,
+                title: "Ordinal & Cardinal Numbers",
+                subtitle: "Angka Jumlah & Urutan (1–30)",
+                icon: "🔢",
+                color: "from-sky-400 to-blue-500",
+                border: "border-sky-300",
+                bgLight: "bg-sky-50",
+                learnHTML: () => `
+                    <div class="space-y-6">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">🍎</span>
+                                    <h3 class="font-display text-xl font-bold text-sky-800">Cardinal Numbers (Jumlah)</h3>
+                                </div>
+                                <p class="text-slate-700 mb-3">Digunakan untuk menghitung <b>berapa banyak</b> benda.</p>
+                                <div class="bg-white rounded-xl p-3 border border-sky-100 text-sm space-y-1">
+                                    <p>✅ I have <b>three (3)</b> pencils.</p>
+                                    <p>✅ There are <b>twenty (20)</b> students.</p>
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-2xl">🏆</span>
+                                    <h3 class="font-display text-xl font-bold text-amber-800">Ordinal Numbers (Urutan)</h3>
+                                </div>
+                                <p class="text-slate-700 mb-3">Digunakan untuk <b>urutan, peringkat, atau tanggal</b>.</p>
+                                <div class="bg-white rounded-xl p-3 border border-amber-100 text-sm space-y-1">
+                                    <p>✅ She is the <b>first (1st)</b> winner!</p>
+                                    <p>✅ Today is May <b>twenty-first (21st)</b>.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4">
+                            <p class="font-bold text-indigo-800 mb-1">💡 Trik Cepat Akhiran Ordinal:</p>
+                            <div class="flex flex-wrap gap-2 text-sm">
+                                <span class="bg-white px-3 py-1 rounded-full border border-indigo-200 font-bold text-rose-600">1 → 1st (First)</span>
+                                <span class="bg-white px-3 py-1 rounded-full border border-indigo-200 font-bold text-amber-600">2 → 2nd (Second)</span>
+                                <span class="bg-white px-3 py-1 rounded-full border border-indigo-200 font-bold text-emerald-600">3 → 3rd (Third)</span>
+                                <span class="bg-white px-3 py-1 rounded-full border border-indigo-200 font-bold text-sky-600">Lainnya pakai -th (4th, 12th, 30th)</span>
+                            </div>
+                        </div>
+
+                        <!-- Interactive 1-30 Switcher -->
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                <h3 class="font-display text-lg font-bold text-slate-800">📊 Tabel Interaktif Angka 1–30</h3>
+                                <div class="flex flex-wrap gap-1.5" id="num-range-btns">
+                                    <button onclick="renderNumberGrid(1, 10, this)" class="num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-sky-500 text-white">1–10</button>
+                                    <button onclick="renderNumberGrid(11, 20, this)" class="num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">11–20</button>
+                                    <button onclick="renderNumberGrid(21, 30, this)" class="num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">21–30</button>
+                                    <button onclick="renderNumberGrid(1, 30, this)" class="num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Semua</button>
+                                </div>
+                            </div>
+                            <div id="number-grid-container" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+                `,
+                onLearnMount: () => renderNumberGrid(1, 10),
+                questions: [
+                    {
+                        q: "Budi mendapat juara ke-1. Bahasa Inggris untuk 'ke-1' (1st) adalah...",
+                        options: ["One", "First", "Oneth", "Second"],
+                        answer: 1,
+                        explain: "'First' (1st) adalah angka urutan (ordinal) untuk ke-1."
+                    },
+                    {
+                        q: "I have ___ (12) colorful crayons in my bag.",
+                        options: ["twelfth", "twenty", "twelve", "second"],
+                        answer: 2,
+                        explain: "Untuk menghitung jumlah benda (12), kita memakai Cardinal Number: 'twelve'."
+                    },
+                    {
+                        q: "Penulisan Ordinal Number yang benar untuk angka 3 adalah...",
+                        options: ["3th (Threeth)", "3rd (Third)", "3nd (Third)", "3st (Three)"],
+                        answer: 1,
+                        explain: "Angka 3 menggunakan akhiran -rd menjadi '3rd' (Third)."
+                    },
+                    {
+                        q: "Today is August ___ (21st). Pilih tulisan yang tepat!",
+                        options: ["twenty-one", "twenty-first", "twenty-oneth", "twelfth"],
+                        answer: 1,
+                        explain: "21st dibaca 'twenty-first' karena berakhiran angka 1."
+                    },
+                    {
+                        q: "What is the ordinal number of 12?",
+                        options: ["12th (Twelfth)", "12th (Twelveth)", "12nd (Twelve)", "12st (Twelfth)"],
+                        answer: 0,
+                        explain: "Angka 12 dalam bentuk ordinal berubah ejaannya menjadi 'twelfth' (12th)."
+                    },
+                    {
+                        q: "My classroom is on the ___ (30th) floor!",
+                        options: ["thirty", "thirteenth", "thirtieth", "third"],
+                        answer: 2,
+                        explain: "30th (urutan ke-30) dalam bahasa Inggris adalah 'thirtieth'."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Adverb of Place",
+                subtitle: "Kata Keterangan Tempat (in, on, under...)",
+                icon: "🏠",
+                color: "from-emerald-400 to-teal-500",
+                border: "border-emerald-300",
+                bgLight: "bg-emerald-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Adverb of Place</b> memberi tahu <b>di mana</b> posisi seseorang atau sebuah benda berada.</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">📦</div>
+                                <div class="font-display font-bold text-emerald-800 text-lg">in (di dalam)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>in</b> the kitchen<br><b>in</b> the bedroom</p>
+                            </div>
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">📚</div>
+                                <div class="font-display font-bold text-sky-800 text-lg">on (di atas)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>on</b> the table<br><b>on</b> the bed</p>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">🐱</div>
+                                <div class="font-display font-bold text-amber-800 text-lg">under (di bawah)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>under</b> the chair<br><b>under</b> the desk</p>
+                            </div>
+                            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">🚪</div>
+                                <div class="font-display font-bold text-purple-800 text-lg">behind (di belakang)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>behind</b> the door<br><b>behind</b> the tree</p>
+                            </div>
+                            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">🧸</div>
+                                <div class="font-display font-bold text-rose-800 text-lg">beside (di samping)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>beside</b> the lamp<br><b>beside</b> the sofa</p>
+                            </div>
+                            <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-4 text-center">
+                                <div class="text-3xl mb-1">🏫</div>
+                                <div class="font-display font-bold text-indigo-800 text-lg">at (di lokasi)</div>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1"><b>at</b> school<br><b>at</b> home</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-2">
+                            <h4 class="font-display font-bold text-emerald-800">🌟 Contoh Kalimat:</h4>
+                            <p>🍳 Mom is cooking <b>in the kitchen</b>. (Ibu sedang memasak di dapur.)</p>
+                            <p>📖 The book is <b>on the table</b>. (Buku itu ada di atas meja.)</p>
+                            <p>👟 My shoes are <b>under the chair</b>. (Sepatuku ada di bawah kursi.)</p>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "🍳 Mom is cooking soup ___ the kitchen.",
+                        options: ["on", "in", "under", "behind"],
+                        answer: 1,
+                        explain: "Untuk ruangan seperti dapur (kitchen), kita menggunakan 'in' (di dalam)."
+                    },
+                    {
+                        q: "📖 Look! Your English book is ___ the table. (di atas meja)",
+                        options: ["on", "in", "under", "at"],
+                        answer: 0,
+                        explain: "'On' digunakan untuk benda yang menempel di atas permukaan, seperti 'on the table'."
+                    },
+                    {
+                        q: "🐱 The lazy cat is sleeping ___ the chair. (di bawah kursi)",
+                        options: ["on", "in", "under", "beside"],
+                        answer: 2,
+                        explain: "'Under' artinya di bawah."
+                    },
+                    {
+                        q: "🏫 Rina and Budi are studying ___ school right now.",
+                        options: ["under", "on", "at", "behind"],
+                        answer: 2,
+                        explain: "Untuk lokasi spesifik seperti sekolah atau rumah, kita memakai 'at' (at school)."
+                    },
+                    {
+                        q: "🚪 We are playing hide and seek! Doni is hiding ___ the door. (di belakang pintu)",
+                        options: ["in", "on", "behind", "under"],
+                        answer: 2,
+                        explain: "'Behind' artinya di belakang."
+                    },
+                    {
+                        q: "🛏️ Sinta sleeps ___ her bedroom every night.",
+                        options: ["in", "on", "under", "beside"],
+                        answer: 0,
+                        explain: "Kamar tidur (bedroom) adalah sebuah ruangan, jadi pakai 'in'."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Yes or No Answer",
+                subtitle: "Jawaban Singkat Yes / No",
+                icon: "✅",
+                color: "from-violet-400 to-purple-500",
+                border: "border-violet-300",
+                bgLight: "bg-violet-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg">Saat menjawab pertanyaan <b>Yes/No</b>, perhatikan <b>kata depan pertanyaannya</b> (Do, Does, Is, Are) dan pastikan jawabannya cocok!</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse rounded-2xl overflow-hidden shadow-sm">
+                                <thead>
+                                    <tr class="bg-violet-600 text-white font-display">
+                                        <th class="p-3">Pertanyaan</th>
+                                        <th class="p-3">Jawaban YES (✅)</th>
+                                        <th class="p-3">Jawaban NO (❌)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-violet-100 text-sm sm:text-base">
+                                    <tr>
+                                        <td class="p-3 font-semibold"><b>Does</b> she sleep in her room?</td>
+                                        <td class="p-3 text-emerald-700 font-bold">Yes, she does.</td>
+                                        <td class="p-3 text-rose-600 font-bold">No, she doesn't.</td>
+                                    </tr>
+                                    <tr class="bg-violet-50/50">
+                                        <td class="p-3 font-semibold"><b>Do</b> you like apples?</td>
+                                        <td class="p-3 text-emerald-700 font-bold">Yes, I do.</td>
+                                        <td class="p-3 text-rose-600 font-bold">No, I don't.</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold"><b>Is</b> he a student?</td>
+                                        <td class="p-3 text-emerald-700 font-bold">Yes, he is.</td>
+                                        <td class="p-3 text-rose-600 font-bold">No, he isn't.</td>
+                                    </tr>
+                                    <tr class="bg-violet-50/50">
+                                        <td class="p-3 font-semibold"><b>Are</b> they happy?</td>
+                                        <td class="p-3 text-emerald-700 font-bold">Yes, they are.</td>
+                                        <td class="p-3 text-rose-600 font-bold">No, they aren't.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-sm sm:text-base">
+                            <b>💡 Rumus Rahasia:</b> Kalau belakangnya ada <b>n't (not)</b> seperti <i>doesn't, don't, isn't, aren't</i>, depannya PASTI <b>No</b>!
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "Does she sleep in her room? ___, she doesn't.",
+                        options: ["Yes", "No", "Does", "Is"],
+                        answer: 1,
+                        explain: "Karena di belakang ada 'doesn't' (negatif), maka depannya pasti 'No'."
+                    },
+                    {
+                        q: "Do you like sweet apples? Yes, I ___.",
+                        options: ["does", "am", "do", "don't"],
+                        answer: 2,
+                        explain: "Pertanyaan dimulai dengan 'Do' dan jawabannya 'Yes', jadi: 'Yes, I do.'"
+                    },
+                    {
+                        q: "Is Budi playing football? ___, he is!",
+                        options: ["No", "Yes", "Isn't", "Does"],
+                        answer: 1,
+                        explain: "Karena 'he is' bersifat positif, jawabannya adalah 'Yes'."
+                    },
+                    {
+                        q: "Are they in the classroom? No, they ___.",
+                        options: ["are", "isn't", "aren't", "don't"],
+                        answer: 2,
+                        explain: "Pertanyaan memakai 'Are they', jadi jawaban negatifnya adalah 'No, they aren't.'"
+                    },
+                    {
+                        q: "Does the cat like milk? Yes, it ___.",
+                        options: ["do", "is", "does", "doesn't"],
+                        answer: 2,
+                        explain: "Pertanyaan memakai 'Does', maka jawaban positifnya adalah 'Yes, it does.'"
+                    },
+                    {
+                        q: "Do we have homework today? No, we ___.",
+                        options: ["doesn't", "don't", "aren't", "do"],
+                        answer: 1,
+                        explain: "Pasangan 'Do we' untuk jawaban 'No' adalah 'don't' (do not)."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Modals (Will & Will Not)",
+                subtitle: "Rencana Masa Depan (Akan / Tidak Akan)",
+                icon: "🚀",
+                color: "from-orange-400 to-rose-500",
+                border: "border-orange-300",
+                bgLight: "bg-orange-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg">Kita memakai <b>will</b> (akan) dan <b>will not / won't</b> (tidak akan) untuk membicarakan <b>masa depan</b> (besok, nanti, minggu depan).</p>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                                <h3 class="font-display text-xl font-bold text-emerald-800 mb-2">✅ Positif (Akan)</h3>
+                                <div class="bg-white rounded-xl p-3 font-bold text-center text-emerald-700 border border-emerald-200 mb-3">
+                                    Subject + will + Verb 1
+                                </div>
+                                <ul class="text-sm space-y-1.5 text-slate-700">
+                                    <li>🚀 I <b>will go</b> to Bali tomorrow.</li>
+                                    <li>🎨 She <b>will draw</b> a picture.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+                                <h3 class="font-display text-xl font-bold text-rose-800 mb-2">❌ Negatif (Tidak Akan)</h3>
+                                <div class="bg-white rounded-xl p-3 font-bold text-center text-rose-700 border border-rose-200 mb-3">
+                                    Subject + will not (won't) + Verb 1
+                                </div>
+                                <ul class="text-sm space-y-1.5 text-slate-700">
+                                    <li>🌧️ We <b>will not play</b> outside.</li>
+                                    <li>😴 He <b>won't sleep</b> late tonight.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-sm sm:text-base">
+                            <b>⭐ Penting!</b> Setelah <b>will / won't</b>, kata kerja (Verb 1) <b>tidak boleh</b> ditambah <i>-s</i> atau <i>-ing</i>! <br>
+                            Contoh benar: <i>She will <b>eat</b></i> (bukan <s>eats</s> atau <s>eating</s>).
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "Tomorrow is Sunday. I ___ visit my grandmother.",
+                        options: ["will", "am", "does", "are"],
+                        answer: 0,
+                        explain: "Untuk rencana besok (tomorrow), kita menggunakan 'will' (akan)."
+                    },
+                    {
+                        q: "It is raining heavily. We ___ play football outside.",
+                        options: ["will", "will not", "is not", "does not"],
+                        answer: 1,
+                        explain: "Karena hujan deras, kita tidak akan bermain di luar: 'will not' (won't)."
+                    },
+                    {
+                        q: "Singkatan dari 'will not' adalah...",
+                        options: ["willn't", "don't", "won't", "wan't"],
+                        answer: 2,
+                        explain: "Singkatan yang benar dari 'will not' adalah 'won't'."
+                    },
+                    {
+                        q: "She will ___ a delicious cake for my birthday.",
+                        options: ["makes", "making", "make", "made"],
+                        answer: 2,
+                        explain: "Setelah 'will', kata kerja harus dalam bentuk dasar (Verb 1): 'make'."
+                    },
+                    {
+                        q: "My brother is sick, so he ___ go to school tomorrow.",
+                        options: ["won't", "will", "are", "doesn't"],
+                        answer: 0,
+                        explain: "Karena sakit, dia tidak akan pergi ke sekolah besok: 'won't'."
+                    },
+                    {
+                        q: "They ___ study English together next week.",
+                        options: ["will", "will to", "wills", "are will"],
+                        answer: 0,
+                        explain: "Modal 'will' berlaku sama untuk semua subjek (I, You, We, They, He, She, It) tanpa tambahan -s."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Simple Present Tense",
+                subtitle: "Kebiasaan Sehari-hari (Kalimat Positif)",
+                icon: "☀️",
+                color: "from-amber-400 to-yellow-500",
+                border: "border-amber-300",
+                bgLight: "bg-amber-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Simple Present Tense</b> dipakai untuk <b>kebiasaan sehari-hari</b> atau fakta. Ada 2 kelompok subjek yang wajib diingat!</p>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                                <div class="inline-block bg-sky-500 text-white font-display font-bold px-3 py-1 rounded-full text-sm mb-2">Tim Tanpa -s/-es</div>
+                                <h3 class="font-display text-2xl font-bold text-sky-900 mb-2">I, You, We, They</h3>
+                                <p class="text-sm font-bold text-sky-700 mb-3">Rumus: Subject + Verb 1 (asli)</p>
+                                <ul class="bg-white rounded-xl p-3 text-sm space-y-1.5 border border-sky-100">
+                                    <li>✅ <b>I play</b> games.</li>
+                                    <li>✅ <b>You drink</b> milk.</li>
+                                    <li>✅ <b>We study</b> English.</li>
+                                    <li>✅ <b>They walk</b> to school.</li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+                                <div class="inline-block bg-amber-500 text-white font-display font-bold px-3 py-1 rounded-full text-sm mb-2">Tim Suka -s / -es</div>
+                                <h3 class="font-display text-2xl font-bold text-amber-900 mb-2">He, She, It</h3>
+                                <p class="text-sm font-bold text-amber-700 mb-3">Rumus: Subject + Verb 1 + s/es</p>
+                                <ul class="bg-white rounded-xl p-3 text-sm space-y-1.5 border border-amber-100">
+                                    <li>✅ <b>He plays</b> football.</li>
+                                    <li>✅ <b>She watches</b> TV.</li>
+                                    <li>✅ <b>It eats</b> fish.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "I ___ breakfast every morning.",
+                        options: ["eats", "eat", "eating", "is eat"],
+                        answer: 1,
+                        explain: "Subjek 'I' memakai kata kerja dasar tanpa -s: 'I eat'."
+                    },
+                    {
+                        q: "She ___ to school by bus every day.",
+                        options: ["go", "going", "goes", "is go"],
+                        answer: 2,
+                        explain: "Subjek 'She' masuk tim +s/es, jadi 'go' berubah menjadi 'goes'."
+                    },
+                    {
+                        q: "They ___ football in the park on Sundays.",
+                        options: ["plays", "play", "playing", "is play"],
+                        answer: 1,
+                        explain: "Subjek 'They' tidak memakai tambahan -s, jadi 'They play'."
+                    },
+                    {
+                        q: "He ___ comic books in his bedroom.",
+                        options: ["read", "reading", "reads", "are read"],
+                        answer: 2,
+                        explain: "Subjek 'He' memerlukan akhiran -s pada kata kerjanya: 'He reads'."
+                    },
+                    {
+                        q: "The cat (It) ___ fresh milk every morning.",
+                        options: ["drink", "drinks", "drinking", "drank"],
+                        answer: 1,
+                        explain: "'The cat' sama dengan 'It', jadi kata kerjanya ditambah -s: 'drinks'."
+                    },
+                    {
+                        q: "We ___ English at school together.",
+                        options: ["studies", "studying", "study", "is study"],
+                        answer: 2,
+                        explain: "Subjek 'We' menggunakan kata kerja bentuk dasar: 'We study'."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Present Continuous Tense",
+                subtitle: "Sedang Terjadi Sekarang (am/is/are + V-ing)",
+                icon: "🏃",
+                color: "from-pink-400 to-rose-500",
+                border: "border-pink-300",
+                bgLight: "bg-pink-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Present Continuous Tense</b> dipakai untuk kegiatan yang <b>SEDANG dilakukan sekarang</b> (<i>now / right now</i>).</p>
+
+                        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 text-center">
+                            <span class="font-display text-lg sm:text-xl font-bold text-pink-800">Rumus: Subject + am / is / are + Verb-ing</span>
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <div class="bg-white border-2 border-sky-200 rounded-2xl p-4">
+                                <div class="font-display text-xl font-bold text-sky-600 mb-1">I + am</div>
+                                <p class="text-sm text-slate-700">✅ I <b>am reading</b> a book.</p>
+                            </div>
+                            <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4">
+                                <div class="font-display text-xl font-bold text-emerald-600 mb-1">You, We, They + are</div>
+                                <p class="text-sm text-slate-700">✅ You <b>are singing</b>.<br>✅ We <b>are playing</b>.<br>✅ They <b>are running</b>.</p>
+                            </div>
+                            <div class="bg-white border-2 border-rose-200 rounded-2xl p-4">
+                                <div class="font-display text-xl font-bold text-rose-600 mb-1">He, She, It + is</div>
+                                <p class="text-sm text-slate-700">✅ He <b>is swimming</b>.<br>✅ She <b>is cooking</b>.<br>✅ It <b>is sleeping</b>.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "I ___ drawing a cute dinosaur right now.",
+                        options: ["is", "are", "am", "do"],
+                        answer: 2,
+                        explain: "Pasangan to-be untuk subjek 'I' selalu 'am' (I am drawing)."
+                    },
+                    {
+                        q: "Look! She ___ a beautiful song.",
+                        options: ["is singing", "are singing", "am singing", "sings"],
+                        answer: 0,
+                        explain: "Subjek 'She' memakai 'is' + Verb-ing: 'She is singing'."
+                    },
+                    {
+                        q: "They ___ basketball in the school yard now.",
+                        options: ["is playing", "am playing", "are playing", "play"],
+                        answer: 2,
+                        explain: "Subjek 'They' memakai 'are' + Verb-ing: 'They are playing'."
+                    },
+                    {
+                        q: "He is ___ his homework at the moment.",
+                        options: ["do", "does", "doing", "done"],
+                        answer: 2,
+                        explain: "Pada Present Continuous, kata kerja harus ditambah -ing: 'doing'."
+                    },
+                    {
+                        q: "We ___ watching a funny cartoon together.",
+                        options: ["is", "am", "are", "does"],
+                        answer: 2,
+                        explain: "Subjek 'We' selalu berpasangan dengan 'are'."
+                    },
+                    {
+                        q: "The dog (It) ___ running in the garden!",
+                        options: ["are", "am", "is", "do"],
+                        answer: 2,
+                        explain: "'The dog' sama dengan 'It', jadi memakai 'is' (It is running)."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "Possessive Adjectives",
+                subtitle: "Kata Kepemilikan (my, your, his, her...)",
+                icon: "🎒",
+                color: "from-indigo-400 to-blue-600",
+                border: "border-indigo-300",
+                bgLight: "bg-indigo-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Possessive Adjectives</b> menunjukkan <b>milik siapa</b> sebuah benda. Selalu diikuti kata benda (noun)!</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">I (Saya)</div>
+                                <div class="font-display text-xl font-bold text-sky-700">my</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>my</b> bag (tasku)</div>
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">You (Kamu)</div>
+                                <div class="font-display text-xl font-bold text-emerald-700">your</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>your</b> pen (penamu)</div>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">We (Kami)</div>
+                                <div class="font-display text-xl font-bold text-amber-700">our</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>our</b> class (kelas kami)</div>
+                            </div>
+                            <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">They (Mereka)</div>
+                                <div class="font-display text-xl font-bold text-purple-700">their</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>their</b> ball (bola mereka)</div>
+                            </div>
+                            <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">He (Dia Lk)</div>
+                                <div class="font-display text-xl font-bold text-blue-700">his</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>his</b> bike (sepedanya)</div>
+                            </div>
+                            <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 text-center">
+                                <div class="text-xs font-bold text-slate-500">She (Dia Pr)</div>
+                                <div class="font-display text-xl font-bold text-pink-700">her</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>her</b> doll (bonekanya)</div>
+                            </div>
+                            <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-3 text-center col-span-2 sm:col-span-2">
+                                <div class="text-xs font-bold text-slate-500">It (Hewan / Benda)</div>
+                                <div class="font-display text-xl font-bold text-teal-700">its</div>
+                                <div class="text-xs text-slate-600 mt-1"><b>its</b> tail (ekornya - tanpa tanda petik!)</div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "I have a new bicycle. ___ bicycle is blue.",
+                        options: ["My", "Your", "His", "Her"],
+                        answer: 0,
+                        explain: "Kepemilikan untuk subjek 'I' adalah 'My' (sepedaku)."
+                    },
+                    {
+                        q: "Rina loves reading. This is ___ favorite comic book.",
+                        options: ["his", "her", "its", "our"],
+                        answer: 1,
+                        explain: "Rina adalah perempuan (She), jadi kata kepemilikannya adalah 'her'."
+                    },
+                    {
+                        q: "Budi is a boy. ___ shoes are very clean.",
+                        options: ["Her", "Its", "His", "Their"],
+                        answer: 2,
+                        explain: "Budi adalah laki-laki (He), jadi kata kepemilikannya adalah 'His'."
+                    },
+                    {
+                        q: "We are in Grade 5. ___ classroom is big and bright.",
+                        options: ["Their", "Our", "Your", "My"],
+                        answer: 1,
+                        explain: "Kepemilikan untuk subjek 'We' (kami) adalah 'Our'."
+                    },
+                    {
+                        q: "Look at the cute rabbit! ___ ears are very long.",
+                        options: ["His", "Her", "Its", "Our"],
+                        answer: 2,
+                        explain: "Untuk hewan (rabbit = It), kata kepemilikannya adalah 'Its'."
+                    },
+                    {
+                        q: "Ani and Santi are sisters. ___ house is near the park.",
+                        options: ["Her", "Our", "Their", "Your"],
+                        answer: 2,
+                        explain: "Ani dan Santi berjumlah lebih dari satu (They), jadi pakai 'Their'."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "Simple Adjectives",
+                subtitle: "Kata Sifat (Warna, Ukuran, Bentuk, Rasa)",
+                icon: "🎨",
+                color: "from-fuchsia-400 to-pink-500",
+                border: "border-fuchsia-300",
+                bgLight: "bg-fuchsia-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Adjectives (Kata Sifat)</b> dipakai untuk menggambarkan warna, ukuran, bentuk, dan rasa suatu benda.</p>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+                                <h4 class="font-display font-bold text-rose-800 text-lg mb-2">🎨 Color (Warna)</h4>
+                                <div class="flex flex-wrap gap-2 text-sm font-bold">
+                                    <span class="px-3 py-1 rounded-full bg-red-500 text-white">Red</span>
+                                    <span class="px-3 py-1 rounded-full bg-blue-500 text-white">Blue</span>
+                                    <span class="px-3 py-1 rounded-full bg-green-500 text-white">Green</span>
+                                    <span class="px-3 py-1 rounded-full bg-yellow-400 text-slate-900">Yellow</span>
+                                </div>
+                            </div>
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                                <h4 class="font-display font-bold text-sky-800 text-lg mb-2">📏 Size (Ukuran)</h4>
+                                <p class="text-sm text-slate-700">🐘 <b>Big</b> (Besar) &nbsp;|&nbsp; 🐜 <b>Small</b> (Kecil)<br>🦒 <b>Tall</b> (Tinggi) &nbsp;|&nbsp; 🐧 <b>Short</b> (Pendek)</p>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                                <h4 class="font-display font-bold text-amber-800 text-lg mb-2">🔺 Shape (Bentuk)</h4>
+                                <p class="text-sm text-slate-700">⚽ <b>Round</b> (Bulat) &nbsp;|&nbsp; 🟦 <b>Square</b> (Persegi)<br>🍕 <b>Triangle</b> (Segitiga) &nbsp;|&nbsp; 🥚 <b>Oval</b> (Lonjong)</p>
+                            </div>
+                            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+                                <h4 class="font-display font-bold text-emerald-800 text-lg mb-2">🍭 Taste (Rasa)</h4>
+                                <p class="text-sm text-slate-700">🍬 <b>Sweet</b> (Manis) &nbsp;|&nbsp; 🍋 <b>Sour</b> (Asam)<br>🍟 <b>Salty</b> (Asin) &nbsp;|&nbsp; 🌶️ <b>Spicy</b> (Pedas) &nbsp;|&nbsp; ☕ <b>Bitter</b> (Pahit)</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "🍬 Candy and chocolate taste very ___.",
+                        options: ["sour", "salty", "sweet", "spicy"],
+                        answer: 2,
+                        explain: "Permen dan cokelat rasanya manis, yaitu 'sweet'."
+                    },
+                    {
+                        q: "🍋 A lemon is yellow and tastes ___.",
+                        options: ["sweet", "sour", "salty", "round"],
+                        answer: 1,
+                        explain: "Lemon memiliki rasa asam, yaitu 'sour'."
+                    },
+                    {
+                        q: "🐘 An elephant is very ___, while an ant is very small.",
+                        options: ["short", "square", "big", "sweet"],
+                        answer: 2,
+                        explain: "Gajah berukuran sangat besar ('big'), kebalikan dari kecil ('small')."
+                    },
+                    {
+                        q: "⚽ A football has a ___ shape.",
+                        options: ["square", "triangle", "round", "spicy"],
+                        answer: 2,
+                        explain: "Bola sepak berbentuk bulat ('round')."
+                    },
+                    {
+                        q: "🌶️ Chili peppers are very ___!",
+                        options: ["spicy", "sweet", "tall", "blue"],
+                        answer: 0,
+                        explain: "Cabai (chili) rasanya pedas, yaitu 'spicy'."
+                    },
+                    {
+                        q: "🌿 The leaves on the tree are ___.",
+                        options: ["blue", "green", "bitter", "oval"],
+                        answer: 1,
+                        explain: "Daun-daun di pohon berwarna hijau ('green')."
+                    }
+                ]
+            },
+            {
+                id: 9,
+                title: "Adverbs of Frequency",
+                subtitle: "Seberapa Sering? (always, usually, sometimes, never)",
+                icon: "📊",
+                color: "from-cyan-400 to-sky-500",
+                border: "border-cyan-300",
+                bgLight: "bg-cyan-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg"><b>Adverbs of Frequency</b> memberi tahu <b>seberapa sering</b> kita melakukan sesuatu.</p>
+
+                        <div class="space-y-3 bg-white border-2 border-cyan-200 rounded-2xl p-5">
+                            <!-- 100% Always -->
+                            <div>
+                                <div class="flex justify-between font-bold text-sm sm:text-base mb-1">
+                                    <span class="text-emerald-700">Always (Selalu)</span>
+                                    <span class="text-emerald-700">100%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+                                    <div class="bg-emerald-500 h-4 rounded-full" style="width: 100%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Contoh: I <b>always</b> brush my teeth every day.</p>
+                            </div>
+
+                            <!-- 80% Usually -->
+                            <div>
+                                <div class="flex justify-between font-bold text-sm sm:text-base mb-1">
+                                    <span class="text-sky-700">Usually (Biasanya)</span>
+                                    <span class="text-sky-700">80%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+                                    <div class="bg-sky-500 h-4 rounded-full" style="width: 80%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Contoh: She <b>usually</b> walks to school.</p>
+                            </div>
+
+                            <!-- 50% Sometimes -->
+                            <div>
+                                <div class="flex justify-between font-bold text-sm sm:text-base mb-1">
+                                    <span class="text-amber-700">Sometimes (Kadang-kadang)</span>
+                                    <span class="text-amber-700">50%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+                                    <div class="bg-amber-400 h-4 rounded-full" style="width: 50%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Contoh: We <b>sometimes</b> eat pizza on Friday.</p>
+                            </div>
+
+                            <!-- 0% Never -->
+                            <div>
+                                <div class="flex justify-between font-bold text-sm sm:text-base mb-1">
+                                    <span class="text-rose-700">Never (Tidak Pernah)</span>
+                                    <span class="text-rose-700">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden border border-rose-200">
+                                    <div class="bg-rose-500 h-4 rounded-full" style="width: 3%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Contoh: He <b>never</b> comes late to school.</p>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "I ___ brush my teeth every morning. (Setiap hari tanpa terlewat!)",
+                        freqBar: 100,
+                        options: ["never", "sometimes", "usually", "always"],
+                        answer: 3,
+                        explain: "100% (setiap hari selalu dilakukan) adalah 'always'."
+                    },
+                    {
+                        q: "Budi hates spicy food. He ___ eats chili.",
+                        freqBar: 0,
+                        options: ["always", "never", "usually", "sometimes"],
+                        answer: 1,
+                        explain: "0% (tidak pernah dilakukan) adalah 'never'."
+                    },
+                    {
+                        q: "We ___ play video games on weekends, but not every week.",
+                        freqBar: 50,
+                        options: ["always", "never", "sometimes", "usually"],
+                        answer: 2,
+                        explain: "50% (kadang-kadang saja) adalah 'sometimes'."
+                    },
+                    {
+                        q: "She ___ drinks milk for breakfast, almost every morning.",
+                        freqBar: 80,
+                        options: ["never", "usually", "sometimes", "always"],
+                        answer: 1,
+                        explain: "80% (biasanya / hampir setiap hari) adalah 'usually'."
+                    },
+                    {
+                        q: "The sun ___ rises in the east. (100% pasti!)",
+                        freqBar: 100,
+                        options: ["always", "sometimes", "never", "usually"],
+                        answer: 0,
+                        explain: "Matahari selalu terbit di timur (100%), jadi pakai 'always'."
+                    },
+                    {
+                        q: "Cats ___ fly in the sky! (0% mustahil!)",
+                        freqBar: 0,
+                        options: ["usually", "always", "sometimes", "never"],
+                        answer: 3,
+                        explain: "Kucing tidak pernah bisa terbang (0%), jadi pakai 'never'."
+                    }
+                ]
+            },
+            {
+                id: 10,
+                title: "Apostrophe 's (Owner)",
+                subtitle: "Kepemilikan Pemilik  Jamak",
+                icon: "🏷️",
+                color: "from-lime-500 to-emerald-600",
+                border: "border-lime-300",
+                bgLight: "bg-lime-50",
+                learnHTML: () => `
+                    <div class="space-y-5">
+                        <p class="text-slate-700 text-lg">Tanda petik <b>'s</b> dipakai untuk menyatakan <b>milik seseorang atau sesuatu</b>. Ada 3 aturan mudah:</p>
+
+
+                            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+                                <div class="text-xs font-bold uppercase text-sky-600 mb-1">1. Jamak Berakhiran -s</div>
+                                <div class="font-display text-xl font-bold text-sky-900 mb-2">Tambah saja (')</div>
+                                <ul class="text-sm text-slate-700 space-y-1 bg-white p-3 rounded-xl border border-sky-100">
+                                    <li>🎒 <b>the students'</b> bags<br><span class="text-xs text-slate-500">(tas para siswa)</span></li>
+                                    <li>🚗 <b>my parents'</b> car<br><span class="text-xs text-slate-500">(mobil orang tuaku)</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                                <div class="text-xs font-bold uppercase text-amber-600 mb-1">2. Jamak Tidak Beraturan /tidak berakhiran s </div>
+                                <div class="font-display text-xl font-bold text-amber-900 mb-2">Tambah ('s)</div>
+                                <ul class="text-sm text-slate-700 space-y-1 bg-white p-3 rounded-xl border border-amber-100">
+                                    <li>🧸 <b>children's</b> toys<br><span class="text-xs text-slate-500">(mainan anak-anak)</span></li>
+                                    <li>👔 <b>men's</b> shoes<br><span class="text-xs text-slate-500">(sepatu para pria)</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                questions: [
+                    {
+                        q: "Buku milik Budi → Dalam bahasa Inggris ditulis...",
+                        options: ["Budis book", "Budi's book", "Budis' book", "Book Budi's"],
+                        answer: 1,
+                        explain: "Budi adalah 1 orang (tunggal), jadi kita tambahkan 's → 'Budi's book'."
+                    },
+                    {
+                        q: "Tas-tas milik para siswa (students = jamak berakhiran -s) → ...",
+                        options: ["the student's bags", "the students' bags", "the students's bags", "the students bags"],
+                        answer: 1,
+                        explain: "Karena 'students' sudah berakhiran -s, cukup tambahkan tanda petik (') di belakangnya: 'students''."
+                    },
+                    {
+                        q: "Mainan milik anak-anak (children = jamak tidak beraturan) → ...",
+                        options: ["childrens' toys", "children's toys", "children toys", "childrens toys"],
+                        answer: 1,
+                        explain: "'Children' adalah bentuk jamak tidak beraturan (tanpa -s), jadi ditambah 's → 'children's toys'."
+                    },
+                    {
+                        q: "Look at ___ tail! It is so fluffy. (ekor 1 kucing)",
+                        options: ["the cats'", "the cat's", "the cats", "the cat"],
+                        answer: 1,
+                        explain: "Karena kucingnya hanya satu (tunggal), kita pakai 'the cat's'."
+                    },
+                    {
+                        q: "Mobil milik kedua orang tuaku (parents) → ...",
+                        options: ["my parent's car", "my parents' car", "my parents car", "my parents's car"],
+                        answer: 1,
+                        explain: "'Parents' (ayah & ibu) adalah jamak berakhiran -s, jadi pakai 'my parents' car'."
+                    },
+                    {
+                        q: "This is ___ pencil case. (tempat pensil milik Rina)",
+                        options: ["Rinas'", "Rina's", "Rinas", "Rina"],
+                        answer: 1,
+                        explain: "Rina adalah 1 orang, jadi kepemilikannya ditulis 'Rina's'."
+                    }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           5. STATE & LOCALSTORAGE MANAGEMENT
+           ========================================================================== */
+        const STORAGE_KEY = 'english_quest_progress_v1';
+        let progress = loadProgress(); // { topicId: stars (0-3) }
+
+        let currentView = 'home'; // 'home' | 'learn' | 'quiz' | 'result'
+        let activeTopic = null;
+        let isBossMode = false;
+
+        // Quiz runtime state
+        let quizQuestions = [];
+        let currentQIndex = 0;
+        let quizScore = 0;
+        let quizStreak = 0;
+        let maxStreak = 0;
+        let answeredCurrent = false;
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (e) {
+                console.warn('Could not save progress:', e);
+            }
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            let totalStars = 0;
+            let completedCount = 0;
+            TOPICS.forEach(t => {
+                const s = progress[t.id] || 0;
+                totalStars += s;
+                if (s > 0) completedCount++;
+            });
+            document.getElementById('header-stars').textContent = `${totalStars} / 30`;
+            document.getElementById('header-missions').textContent = `${completedCount} / 10`;
+
+            const homeBtn = document.getElementById('home-nav-btn');
+            if (currentView === 'home') {
+                homeBtn.classList.add('hidden');
+            } else {
+                homeBtn.classList.remove('hidden');
+            }
+        }
+
+        function renderStarsHTML(count, sizeClass = 'text-lg') {
+            let html = '';
+            for (let i = 1; i <= 3; i++) {
+                html += i <= count
+                    ? `<span class="${sizeClass} drop-shadow-sm">⭐</span>`
+                    : `<span class="${sizeClass} opacity-25 grayscale">⭐</span>`;
+            }
+            return html;
+        }
+
+        /* ==========================================================================
+           6. NAVIGATION & VIEWS
+           ========================================================================== */
+        function goHome() {
+            playSound('click');
+            currentView = 'home';
+            activeTopic = null;
+            isBossMode = false;
+            updateHeaderStats();
+            renderHome();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openLearn(topicId) {
+            playSound('click');
+            activeTopic = TOPICS.find(t => t.id === topicId);
+            if (!activeTopic) return;
+            currentView = 'learn';
+            isBossMode = false;
+            updateHeaderStats();
+            renderLearn();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startQuiz(topicId) {
+            playSound('click');
+            activeTopic = TOPICS.find(t => t.id === topicId);
+            if (!activeTopic) return;
+            isBossMode = false;
+            currentView = 'quiz';
+            quizQuestions = [...activeTopic.questions];
+            resetQuizState();
+            updateHeaderStats();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startBossQuiz() {
+            playSound('click');
+            isBossMode = true;
+            activeTopic = null;
+            currentView = 'quiz';
+
+            // Pick 1 random question from each of the 10 topics
+            quizQuestions = TOPICS.map(t => {
+                const randQ = t.questions[Math.floor(Math.random() * t.questions.length)];
+                return { ...randQ, topicTag: `${t.icon} ${t.title}` };
+            });
+
+            // Shuffle boss questions
+            for (let i = quizQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [quizQuestions[i], quizQuestions[j]] = [quizQuestions[j], quizQuestions[i]];
+            }
+
+            resetQuizState();
+            updateHeaderStats();
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuizState() {
+            currentQIndex = 0;
+            quizScore = 0;
+            quizStreak = 0;
+            maxStreak = 0;
+            answeredCurrent = false;
+        }
+
+        /* ==========================================================================
+           7. RENDER HOME / MISSION MAP
+           ========================================================================== */
+        function renderHome() {
+            const container = document.getElementById('app-container');
+            
+            const cardsHTML = TOPICS.map(t => {
+                const stars = progress[t.id] || 0;
+                const isDone = stars > 0;
+                return `
+                    <div class="bg-white rounded-3xl border-4 ${t.border} p-5 shadow-md hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden group">
+                        ${isDone ? `<div class="absolute top-3 right-3 bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1 rounded-full border border-emerald-300">✓ Selesai</div>` : ''}
+                        
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${t.color} flex items-center justify-center text-3xl shadow-md group-hover:scale-110 transition-transform">
+                                    ${t.icon}
+                                </div>
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Misi ${t.id}</span>
+                                    <h3 class="font-display text-lg font-bold text-slate-800 leading-tight">${t.title}</h3>
+                                </div>
+                            </div>
+                            <p class="text-sm text-slate-600 font-semibold mb-4">${t.subtitle}</p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between bg-slate-50 rounded-2xl px-3 py-2 mb-4 border border-slate-100">
+                                <span class="text-xs font-bold text-slate-500">Bintangmu:</span>
+                                <div class="flex gap-0.5">${renderStarsHTML(stars, 'text-lg')}</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="openLearn(${t.id})" class="btn-game py-2.5 px-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold text-sm shadow-[0_3px_0_0_#bae6fd] flex items-center justify-center gap-1.5">
+                                    <span>📖</span> Belajar
+                                </button>
+                                <button onclick="startQuiz(${t.id})" class="btn-game py-2.5 px-3 rounded-2xl bg-gradient-to-r ${t.color} text-white font-display font-bold text-sm shadow-[0_3px_0_0_rgba(0,0,0,0.2)] flex items-center justify-center gap-1.5 hover:brightness-105">
+                                    <span>🎮</span> Main Quiz
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="animate-pop space-y-8">
+                    <!-- Hero Banner -->
+                    <div class="bg-gradient-to-r from-indigo-600 via-sky-500 to-teal-400 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div class="text-center md:text-left max-w-2xl">
+                                <div class="inline-block bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold mb-3">
+                                    ✨ Belajar Sambil Bermain • 10 Misi Seru
+                                </div>
+                                <h2 class="font-display text-3xl sm:text-4xl font-bold mb-2 leading-tight">Siap Menjadi Juara Bahasa Inggris? 🚀</h2>
+                                <p class="text-sky-50 text-sm sm:text-base font-medium">Pilih misi di bawah ini! Baca materi ringkasnya dulu, lalu taklukkan kuisnya untuk mengumpulkan semua 30 bintang!</p>
+                            </div>
+                            <div class="text-6xl sm:text-7xl animate-float select-none">🗺️</div>
+                        </div>
+                    </div>
+
+                    <!-- Boss Quiz Banner -->
+                    <div class="bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 rounded-3xl p-5 sm:p-6 text-white shadow-lg border-4 border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
+                            <div class="w-16 h-16 rounded-2xl bg-white/25 flex items-center justify-center text-4xl shadow-inner shrink-0">
+                                🏆
+                            </div>
+                            <div>
+                                <h3 class="font-display text-2xl font-bold">Boss Quiz (Campuran 10 Materi!)</h3>
+                                <p class="text-amber-50 text-sm font-semibold">Uji kemampuanmu dengan 10 soal acak dari seluruh misi!</p>
+                            </div>
+                        </div>
+                        <button onclick="startBossQuiz()" class="btn-game shrink-0 px-6 py-3.5 rounded-2xl bg-white text-orange-600 hover:bg-amber-50 font-display font-bold text-base sm:text-lg shadow-[0_4px_0_0_#c2410c] flex items-center gap-2">
+                            <span>⚔️</span> Tantang Boss!
+                        </button>
+                    </div>
+
+                    <!-- Mission Grid -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display text-2xl font-bold text-slate-800 flex items-center gap-2">
+                                <span>🎯</span> Peta 10 Misi Belajar
+                            </h3>
+                            <button onclick="openResetModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 underline transition-colors">
+                                Reset Progres
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            ${cardsHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           8. RENDER LEARN MODE
+           ========================================================================== */
+        function renderLearn() {
+            const container = document.getElementById('app-container');
+            const t = activeTopic;
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto animate-pop space-y-6">
+                    <!-- Top Breadcrumb / Back -->
+                    <div class="flex items-center justify-between">
+                        <button onclick="goHome()" class="btn-game px-4 py-2 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-200 font-display font-bold text-slate-700 text-sm flex items-center gap-1.5 shadow-sm">
+                            ← Kembali ke Peta
+                        </button>
+                        <span class="bg-sky-100 text-sky-800 font-display font-bold px-3.5 py-1.5 rounded-full text-sm border border-sky-200">
+                            📖 Belajar Ringkas • Misi ${t.id}
+                        </span>
+                    </div>
+
+                    <!-- Learn Card -->
+                    <div class="bg-white rounded-3xl border-4 ${t.border} shadow-xl overflow-hidden">
+                        <!-- Header -->
+                        <div class="bg-gradient-to-r ${t.color} p-6 text-white flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-white/25 backdrop-blur-sm flex items-center justify-center text-4xl shrink-0">
+                                ${t.icon}
+                            </div>
+                            <div>
+                                <h2 class="font-display text-2xl sm:text-3xl font-bold">${t.title}</h2>
+                                <p class="text-white/90 font-semibold text-sm sm:text-base">${t.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-6 sm:p-8">
+                            ${t.learnHTML()}
+                        </div>
+
+                        <!-- Footer CTA -->
+                        <div class="bg-slate-50 border-t-2 border-slate-100 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p class="text-slate-600 font-bold text-center sm:text-left">Sudah paham materinya? Yuk langsung uji di kuis!</p>
+                            <button onclick="startQuiz(${t.id})" class="btn-game w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r ${t.color} text-white font-display font-bold text-lg shadow-[0_4px_0_0_rgba(0,0,0,0.2)] hover:brightness-105 flex items-center justify-center gap-2">
+                                <span>Siap? Main Quiz Sekarang!</span> <span>🚀</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (typeof t.onLearnMount === 'function') {
+                t.onLearnMount();
+            }
+        }
+
+        // Helper for Topic 1 Interactive 1-30 Table
+        function renderNumberGrid(start, end, clickedBtn) {
+            const grid = document.getElementById('number-grid-container');
+            if (!grid) return;
+
+            if (clickedBtn) {
+                playSound('click');
+                document.querySelectorAll('.num-tab').forEach(btn => {
+                    btn.className = 'num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+                });
+                clickedBtn.className = 'num-tab px-3 py-1.5 rounded-xl text-sm font-bold bg-sky-500 text-white';
+            }
+
+            const slice = NUMBERS_1_30.filter(item => item.n >= start && item.n <= end);
+            grid.innerHTML = slice.map(item => `
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 text-center hover:bg-amber-50 hover:border-amber-300 transition-colors">
+                    <div class="text-xs font-extrabold text-sky-700">${item.n} • ${item.c}</div>
+                    <div class="my-1 border-t border-sky-200/70"></div>
+                    <div class="text-xs font-extrabold text-amber-700">${item.oNum} • ${item.oWord}</div>
+                </div>
+            `).join('');
+        }
+
+        /* ==========================================================================
+           9. RENDER QUIZ / GAME MODE
+           ========================================================================== */
+        function renderQuiz() {
+            const container = document.getElementById('app-container');
+            const q = quizQuestions[currentQIndex];
+            const totalQ = quizQuestions.length;
+            const progressPct = ((currentQIndex) / totalQ) * 100;
+
+            const headerTitle = isBossMode ? "🏆 Boss Quiz (Campuran)" : `${activeTopic.icon} Misi ${activeTopic.id}: ${activeTopic.title}`;
+            const themeGradient = isBossMode ? "from-amber-500 to-rose-500" : activeTopic.color;
+
+            // Optional Frequency Visual Bar Hint for Topic 9 questions
+            let freqHintHTML = '';
+            if (typeof q.freqBar === 'number') {
+                const barColor = q.freqBar === 100 ? 'bg-emerald-500' : q.freqBar === 80 ? 'bg-sky-500' : q.freqBar === 50 ? 'bg-amber-400' : 'bg-rose-500';
+                const barWidth = q.freqBar === 0 ? 3 : q.freqBar;
+                freqHintHTML = `
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 mb-5 max-w-md mx-auto">
+                        <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+                            <span>📊 Petunjuk Frekuensi:</span>
+                            <span>${q.freqBar}%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden">
+                            <div class="${barColor} h-3.5 rounded-full transition-all" style="width: ${barWidth}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            const optionsHTML = q.options.map((opt, idx) => `
+                <button id="opt-btn-${idx}" onclick="selectAnswer(${idx})" class="btn-game w-full text-left p-4 rounded-2xl bg-white hover:bg-sky-50 border-3 border-2 border-slate-200 hover:border-sky-400 shadow-[0_4px_0_0_#e2e8f0] font-bold text-slate-800 text-base sm:text-lg flex items-center gap-3.5 transition-all">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-display font-bold flex items-center justify-center shrink-0">${optionLabels[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto animate-pop space-y-5">
+                    <!-- Top Quiz Bar -->
+                    <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="font-display font-bold text-slate-700 text-sm sm:text-base">${headerTitle}</span>
+                            <div class="flex items-center gap-2">
+                                ${quizStreak >= 2 ? `<span class="bg-orange-100 text-orange-700 border border-orange-300 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold animate-bounce-short">🔥 Streak x${quizStreak}!</span>` : ''}
+                                <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">Skor: ${quizScore}/${totalQ}</span>
+                            </div>
+                        </div>
+                        <!-- Progress Bar -->
+                        <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden">
+                            <div class="bg-gradient-to-r ${themeGradient} h-3.5 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                        </div>
+                        <div class="text-right text-xs font-bold text-slate-400 mt-1">Soal ${currentQIndex + 1} dari ${totalQ}</div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="bg-white rounded-3xl border-4 border-sky-200 p-6 sm:p-8 shadow-xl">
+                        ${q.topicTag ? `<div class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full mb-3">${q.topicTag}</div>` : ''}
+                        
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-6 leading-snug text-center">
+                            ${q.q}
+                        </h2>
+
+                        ${freqHintHTML}
+
+                        <!-- Options Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            ${optionsHTML}
+                        </div>
+
+                        <!-- Feedback Box (Hidden until answered) -->
+                        <div id="quiz-feedback" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+                            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div class="flex items-start gap-3">
+                                    <span id="feedback-icon" class="text-3xl shrink-0"></span>
+                                    <div>
+                                        <h4 id="feedback-title" class="font-display text-lg font-bold"></h4>
+                                        <p id="feedback-explain" class="text-sm font-semibold mt-0.5"></p>
+                                    </div>
+                                </div>
+                                <button onclick="nextQuestion()" class="btn-game w-full sm:w-auto shrink-0 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold shadow-[0_4px_0_0_#3730a3]">
+                                    ${currentQIndex + 1 < totalQ ? 'Lanjut →' : 'Lihat Hasil 🏆'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const q = quizQuestions[currentQIndex];
+            const isCorrect = selectedIdx === q.answer;
+
+            // Disable all option buttons and highlight correct/wrong
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-sky-50', 'hover:border-sky-400');
+
+                if (idx === q.answer) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 font-bold text-emerald-900 text-base sm:text-lg flex items-center gap-3.5 shadow-sm';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-2xl bg-rose-100 border-2 border-rose-500 font-bold text-rose-900 text-base sm:text-lg flex items-center gap-3.5 animate-shake';
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const fbBox = document.getElementById('quiz-feedback');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbExplain = document.getElementById('feedback-explain');
+
+            fbBox.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('correct');
+                quizScore++;
+                quizStreak++;
+                if (quizStreak > maxStreak) maxStreak = quizStreak;
+
+                fbBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300 text-emerald-900 animate-pop';
+                fbIcon.textContent = '🎉';
+                fbTitle.textContent = quizStreak >= 3 ? `Hebat! Streak x${quizStreak}!` : 'Benar Sekali!';
+                fbExplain.textContent = q.explain;
+            } else {
+                playSound('wrong');
+                quizStreak = 0;
+
+                fbBox.className = 'mt-6 rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-300 text-rose-900 animate-pop';
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = 'Ups, kurang tepat!';
+                fbExplain.textContent = q.explain;
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQIndex++;
+            answeredCurrent = false;
+
+            if (currentQIndex < quizQuestions.length) {
+                renderQuiz();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        /* ==========================================================================
+           10. RENDER QUIZ RESULT SUMMARY
+           ========================================================================== */
+        function finishQuiz() {
+            currentView = 'result';
+            const totalQ = quizQuestions.length;
+            const pct = Math.round((quizScore / totalQ) * 100);
+
+            // Calculate 0-3 stars
+            let earnedStars = 0;
+            if (pct >= 80) earnedStars = 3;
+            else if (pct >= 50) earnedStars = 2;
+            else if (quizScore > 0) earnedStars = 1;
+
+            // Save best stars for normal missions
+            if (!isBossMode && activeTopic) {
+                const prev = progress[activeTopic.id] || 0;
+                if (earnedStars > prev) {
+                    progress[activeTopic.id] = earnedStars;
+                    saveProgress();
+                }
+            }
+
+            if (pct >= 50) {
+                playSound('win');
+                startConfetti();
+            }
+
+            const titleMsg = pct === 100 ? "Sempurna! Kamu Jenius! 🌟"
+                : pct >= 80 ? "Luar Biasa! Misi Berhasil! 🎉"
+                : pct >= 50 ? "Bagus! Terus Berlatih ya! 👍"
+                : "Jangan Menyerah! Yuk Coba Lagi! 💪";
+
+            const container = document.getElementById('app-container');
+            container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-pop">
+                    <div class="bg-white rounded-3xl border-4 border-amber-300 p-6 sm:p-8 shadow-2xl text-center">
+                        <div class="text-6xl mb-3">${pct >= 50 ? '🏆' : '🌟'}</div>
+                        <h2 class="font-display text-3xl font-bold text-slate-800 mb-1">${titleMsg}</h2>
+                        <p class="text-slate-500 font-bold mb-6">
+                            ${isBossMode ? 'Boss Quiz (Campuran 10 Materi)' : `Misi ${activeTopic.id}: ${activeTopic.title}`}
+                        </p>
+
+                        <!-- Stars Earned -->
+                        <div class="flex justify-center gap-2 mb-6">
+                            ${renderStarsHTML(earnedStars, 'text-5xl')}
+                        </div>
+
+                        <!-- Stats Box -->
+                        <div class="grid grid-cols-3 gap-3 bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 mb-7">
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase">Benar</div>
+                                <div class="font-display text-2xl font-bold text-emerald-600">${quizScore}/${totalQ}</div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase">Nilai</div>
+                                <div class="font-display text-2xl font-bold text-indigo-600">${pct}%</div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase">Max Streak</div>
+                                <div class="font-display text-2xl font-bold text-orange-500">🔥 ${maxStreak}</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                            <button onclick="${isBossMode ? 'startBossQuiz()' : `startQuiz(${activeTopic.id})`}" class="btn-game flex-1 py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold shadow-[0_4px_0_0_#d97706]">
+                                🔄 Main Lagi
+                            </button>
+                            ${!isBossMode ? `
+                                <button onclick="openLearn(${activeTopic.id})" class="btn-game flex-1 py-3 px-4 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold shadow-[0_4px_0_0_#7dd3fc]">
+                                    📖 Pelajari Ulang
+                                </button>
+                            ` : ''}
+                            <button onclick="goHome()" class="btn-game flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold shadow-[0_4px_0_0_#3730a3]">
+                                🏠 Kembali ke Peta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           11. RESET MODAL HELPERS
+           ========================================================================== */
+        function openResetModal() {
+            playSound('click');
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            playSound('click');
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            playSound('click');
+            progress = {};
+            saveProgress();
+            closeResetModal();
+            renderHome();
+        }
+
+        /* ==========================================================================
+           12. INITIALIZATION
+           ========================================================================== */
+        window.onload = function () {
+            updateHeaderStats();
+            renderHome();
+        };
+    </script>
+</body>
+</html>
